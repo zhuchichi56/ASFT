@@ -1,7 +1,13 @@
 # Anchored Supervised Fine-Tuning (ASFT)
 
-[![arXiv](https://img.shields.io/badge/arXiv-2509.23753-b31b1b.svg)](https://www.arxiv.org/abs/2509.23753)
-*A principled and efficient post-training method for large language models*
+[![arXiv](https://img.shields.io/badge/arXiv-2509.23753-b31b1b.svg)](https://arxiv.org/abs/2509.23753)
+[![ICLR 2026](https://img.shields.io/badge/ICLR%202026-OpenReview-4b44ce.svg)](https://openreview.net/forum?id=PORko7QT64)
+[![HF Paper](https://img.shields.io/badge/🤗%20HF-Paper-ffd21e.svg)](https://huggingface.co/papers/2509.23753)
+[![HF Dataset](https://img.shields.io/badge/🤗%20HF-Dataset-ffd21e.svg)](https://huggingface.co/datasets/chichi56/ASFT)
+[![Blog](https://img.shields.io/badge/Blog-Interactive%20Explainer-1d4ed8.svg)](https://zhuchichi56.github.io/blog/asft-dynamics/)
+[![LLaMA-Factory](https://img.shields.io/badge/LLaMA--Factory-Merged-16a34a.svg)](https://github.com/hiyouga/LLaMA-Factory/commit/675ce8cc7f70a65de403ccfd05195ca3ea6f3bd4)
+
+*A principled and efficient post-training method for large language models (ICLR 2026)*
 
 ## 👥 Authors
 
@@ -30,6 +36,10 @@ This ensures **tightness + stability**, combining the best of SFT and RL while k
 ---
 
 ## 📰 News
+
+**📝 2026-12-16**: Published an interactive mechanics explainer: [Why Smaller Gradients Drift Faster: Understanding DFT and ASFT](https://zhuchichi56.github.io/blog/asft-dynamics/) (2D/3D simplex trajectories, closed-form equilibrium derivations, and controlled Qwen3-0.6B/4B experiments).
+
+**🚀 2026-08**: ASFT was adopted at scale to post-train Writer's 744B MoE agent model ([Palmyra x6](https://arxiv.org/abs/2608.16620)).
 
 **📄 2026-05-08**: Added a new **`verl` branch** — **recommended over the main (DeepSpeed-based) branch**. Several recent papers have identified precision issues with DeepSpeed; the `verl` branch uses **FSDP2**, which is more numerically stable for ASFT training.
 
@@ -66,6 +76,29 @@ Latest release is `v0.9.4`, so ASFT support is currently available on main and w
 ---
 
 ## 📊 Main Results
+
+### Headline Benchmark Summary (Paper Tables 1–4)
+
+**Medical & Math Reasoning (10k training scale)**
+
+| Method | MedQA | MMLU | MedMCQA | **Med Avg.** | AIME24 | Math500 | Minerva | Olympiad | ACM23 | **Math Avg.** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base (`LLaMA-2-7B` / `Qwen2.5-7B`) | 29.85 | 30.52 | 33.76 | 31.38 | 1.65 | 28.79 | 9.26 | 7.69 | 15.65 | 12.61 |
+| SFT | 33.31 | 33.52 | 33.28 | 33.37 | 1.24 | 41.84 | 11.30 | 12.26 | 17.03 | 16.73 |
+| DFT | 29.69 | 26.69 | 31.20 | 29.19 | 4.18 | 59.51 | 17.10 | 24.95 | 31.09 | 27.77 |
+| **ASFT (Ours)** | **39.28** | **46.37** | **40.45** | **42.03** | 3.33 | **59.60** | **19.91** | 24.50 | **36.41** | **28.75** |
+
+**Efficiency, Continual RL & Code Generation (`LLaMA-2-7B`)**
+
+| Method | Med Avg. | Time (hrs) | Peak Mem (GB) | HumanEval | HumanEval+ | MBPP | MBPP+ | **Code Avg.** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SFT | 33.44 | 0.524 | 38.96 | 23.2 | 19.5 | **34.1** | **28.6** | 26.4 |
+| DFT | 25.97 | 0.521 | 38.90 | 15.9 | 12.8 | 28.3 | 22.3 | 19.8 |
+| GRPO | 32.53 | 51.240 | 483.98 | — | — | — | — | — |
+| DAPO | 42.25 | 21.595 | 488.26 | — | — | — | — | — |
+| **ASFT (Ours)** | **42.03** | **0.648** | **88.02** | **27.2** | **21.4** | 32.5 | 26.7 | **27.0** |
+| SFT + DAPO | 40.24 | — | — | — | — | — | — | — |
+| **ASFT + DAPO** | **44.10** | — | — | — | — | — | — | — |
 
 ### Performance Comparison
 <p align="center">
@@ -178,7 +211,7 @@ Evaluate trained models on various benchmarks. See `eval/README.md` for detailed
 
 ```bash
 # AlpacaEval-style evaluation
-python /volume/pt-train/users/wzhang/ghchen/zh/valid_code/ASFT-dev/eval/alpaca_eval_test.py
+python eval/alpaca_eval_test.py
 
 # Math evaluation
 bash eval/math_evaluation/eval.sh
@@ -194,7 +227,7 @@ python eval/medeval/vllm_medical_test.py
 ## 📦 Data Access
 
 Large-scale training data is not stored in this repository. Please download it from the Hugging Face dataset repository:
-`chichi56/ASFT`
+[`chichi56/ASFT`](https://huggingface.co/datasets/chichi56/ASFT)
 
 You can also download all dataset files with the provided script:
 
